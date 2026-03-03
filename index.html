@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LuxCrypto - Dashboard Premium</title>
+    <meta
+      name="description"
+      content="Dashboard crypto premium avec top 50, convertisseur EUR/USD, portfolio tracker, news et graphiques."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg-orb orb-a"></div>
+    <div class="bg-orb orb-b"></div>
+    <div class="bg-grid"></div>
+
+    <header class="topbar glass reveal">
+      <div class="brand">
+        <div class="brand-mark">LC</div>
+        <div>
+          <p class="muted">Crypto Intelligence</p>
+          <h1>LuxCrypto Terminal</h1>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="refreshBtn" class="btn btn-outline">Rafraichir</button>
+        <p class="muted" id="lastUpdate">MAJ: --</p>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="hero reveal">
+        <h2>Top 50, conversion live, portfolio et veille crypto.</h2>
+        <p class="muted">
+          Une interface premium ultra-dark + glassmorphism pour suivre le
+          marche en temps reel.
+        </p>
+      </section>
+
+      <section class="stats reveal" id="globalStats">
+        <article class="card glass">
+          <p class="label">Market Cap</p>
+          <h3 id="marketCap">$--</h3>
+        </article>
+        <article class="card glass">
+          <p class="label">Volume 24h</p>
+          <h3 id="volume24h">$--</h3>
+        </article>
+        <article class="card glass">
+          <p class="label">BTC Dominance</p>
+          <h3 id="btcDominance">--%</h3>
+        </article>
+        <article class="card glass">
+          <p class="label">Total Cryptos</p>
+          <h3 id="activeCoins">--</h3>
+        </article>
+      </section>
+
+      <section class="panel glass reveal">
+        <div class="panel-head">
+          <h3>Marche - Top 50</h3>
+          <div class="market-controls">
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Rechercher (BTC, ETH, SOL...)"
+            />
+            <select id="sortSelect">
+              <option value="rank">Tri: Rang Market Cap</option>
+              <option value="change_desc">Tri: Variation 24h (max)</option>
+              <option value="change_asc">Tri: Variation 24h (min)</option>
+              <option value="volume_desc">Tri: Volume 24h</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Crypto</th>
+                <th>Prix USD</th>
+                <th>Prix EUR</th>
+                <th>Var 24h</th>
+                <th>Volume 24h</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="marketTableBody">
+              <tr>
+                <td colspan="7" class="empty">Chargement des donnees...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="split reveal">
+        <article class="panel glass">
+          <div class="panel-head">
+            <h3>Graphique Prix</h3>
+            <div class="chart-controls">
+              <select id="chartCoin"></select>
+              <div class="range-switch">
+                <button class="btn range-btn active" data-days="7">7j</button>
+                <button class="btn range-btn" data-days="30">30j</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-area">
+            <svg id="chartSvg" viewBox="0 0 720 280" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="lineGradient" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#12ffb0" />
+                  <stop offset="100%" stop-color="#2f81f7" />
+                </linearGradient>
+                <linearGradient id="fillGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(18,255,176,.35)" />
+                  <stop offset="100%" stop-color="rgba(18,255,176,0)" />
+                </linearGradient>
+              </defs>
+              <g id="chartGrid"></g>
+              <path id="chartFill" class="chart-fill"></path>
+              <path id="chartLine" class="chart-line"></path>
+            </svg>
+            <div class="chart-meta">
+              <p id="chartCoinLabel">Selectionne une crypto</p>
+              <p id="chartRangeLabel" class="muted">Periode: 7 jours</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel glass">
+          <h3>Alertes Visuelles</h3>
+          <p class="muted">
+            Top performances 24h (vert) et plus fortes baisses (rouge).
+          </p>
+          <div class="alerts-wrap">
+            <div>
+              <p class="label">Top Gainers</p>
+              <ul id="gainersList" class="token-list"></ul>
+            </div>
+            <div>
+              <p class="label">Top Losers</p>
+              <ul id="losersList" class="token-list"></ul>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="split reveal">
+        <article class="panel glass">
+          <h3>Convertisseur Live</h3>
+          <div class="converter">
+            <label for="convertCoin">Crypto</label>
+            <select id="convertCoin"></select>
+
+            <label for="convertAmount">Montant</label>
+            <input id="convertAmount" type="number" step="any" min="0" value="1" />
+
+            <div class="converter-results">
+              <p>Valeur en USD: <strong id="usdResult">$--</strong></p>
+              <p>Valeur en EUR: <strong id="eurResult">EUR --</strong></p>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel glass">
+          <h3>Portfolio Tracker</h3>
+          <form id="portfolioForm" class="portfolio-form">
+            <select id="portfolioCoin" required></select>
+            <input
+              id="portfolioQty"
+              type="number"
+              min="0"
+              step="any"
+              placeholder="Quantite"
+              required
+            />
+            <input
+              id="portfolioEntry"
+              type="number"
+              min="0"
+              step="any"
+              placeholder="Prix d'entree"
+              required
+            />
+            <select id="portfolioCurrency">
+              <option value="usd">USD</option>
+              <option value="eur">EUR</option>
+            </select>
+            <button class="btn" type="submit">Ajouter</button>
+          </form>
+          <div class="table-wrap portfolio-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Coin</th>
+                  <th>Quantite</th>
+                  <th>Valeur Actuelle</th>
+                  <th>P/L</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="portfolioBody">
+                <tr>
+                  <td colspan="5" class="empty">Aucune position pour l'instant.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted total-line" id="portfolioSummary">
+            Total portfolio: USD -- | EUR --
+          </p>
+        </article>
+      </section>
+
+      <section class="panel glass reveal">
+        <div class="panel-head">
+          <h3>News Crypto</h3>
+          <p class="muted">Veille rapide des dernieres actus du marche.</p>
+        </div>
+        <div id="newsGrid" class="news-grid">
+          <article class="news-card">
+            <p class="empty">Chargement des news...</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer muted reveal">
+      <p>
+        Data: CoinGecko + CryptoCompare. Ce dashboard est informatif uniquement.
+      </p>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
